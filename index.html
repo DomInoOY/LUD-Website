@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUD - Love Until Death</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Проверка авторизации -->
+    <script>
+        if (sessionStorage.getItem('lud_logged_in') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    
+    <!-- Шапка сайта -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+                <h1>LUD</h1>
+                <span>Love Until Death</span>
+            </div>
+            <div class="header-actions">
+                <div class="health-index-display" id="healthIndexDisplay">
+                    <i class="fas fa-heart-pulse"></i>
+                    <span>Индекс: <strong id="headerHealthIndex">--</strong></span>
+                </div>
+                <div class="anniversary-countdown" id="headerCountdown">
+                    <i class="fas fa-clock"></i>
+                    <span id="countdownText">Загрузка...</span>
+                </div>
+                <button onclick="logout()" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Основной контент -->
+    <main class="main-content">
+        <!-- Навигация по табам -->
+        <nav class="tab-navigation">
+            <button class="tab-btn active" data-tab="monthly">
+                <i class="fas fa-calendar-alt"></i> Челленджи
+            </button>
+            <button class="tab-btn" data-tab="journal">
+                <i class="fas fa-book"></i> Журнал
+            </button>
+            <button class="tab-btn" data-tab="achievements">
+                <i class="fas fa-trophy"></i> Достижения
+            </button>
+            <button class="tab-btn" data-tab="memory">
+                <i class="fas fa-road"></i> Memory Lane
+            </button>
+            <button class="tab-btn" data-tab="calendar">
+                <i class="fas fa-calendar"></i> Календарь
+            </button>
+            <button class="tab-btn" data-tab="gallery">
+                <i class="fas fa-images"></i> Галерея
+            </button>
+            <button class="tab-btn" data-tab="bottle">
+                <i class="fas fa-wine-bottle"></i> Бутылка
+            </button>
+            <button class="tab-btn" data-tab="love">
+                <i class="fas fa-heart-pulse"></i> Love Languages
+            </button>
+            <button class="tab-btn" data-tab="bucket">
+                <i class="fas fa-list-check"></i> Bucket List
+            </button>
+            <button class="tab-btn" data-tab="mood">
+                <i class="fas fa-smile"></i> Настроение
+            </button>
+            <button class="tab-btn" data-tab="results">
+                <i class="fas fa-chart-line"></i> Итоги
+            </button>
+            <button class="tab-btn" data-tab="settings">
+                <i class="fas fa-cog"></i> Настройки
+            </button>
+            <!-- НОВАЯ КНОПКА ЧАТА -->
+            <button class="tab-btn" data-tab="chat">
+                <i class="fas fa-comments"></i> Чат
+            </button>
+        </nav>
+        
+        <!-- Контент табов -->
+        <div class="tab-content">
+            <!-- Ежемесячный челлендж -->
+            <div id="monthly-tab" class="tab-pane active">
+                <div class="section-header">
+                    <h2><i class="fas fa-calendar-alt"></i> Челленджи</h2>
+                    <div class="challenge-tabs">
+                        <button class="challenge-tab active" onclick="switchChallenge('monthly')">Месячные</button>
+                        <button class="challenge-tab" onclick="switchChallenge('weekly')">Недельные</button>
+                        <button class="challenge-tab" onclick="generateDateNight()">🎲 Свидание</button>
+                    </div>
+                </div>
+                
+                <div id="monthly-challenges" class="challenge-content">
+                    <button onclick="addMonthlyTask()" class="add-btn">
+                        <i class="fas fa-plus"></i> Добавить задание
+                    </button>
+                    <div id="monthlyTasks" class="tasks-list"></div>
+                </div>
+                
+                <div id="weekly-challenges" class="challenge-content" style="display: none;">
+                    <button onclick="addWeeklyTask()" class="add-btn">
+                        <i class="fas fa-plus"></i> Добавить задание
+                    </button>
+                    <div id="weeklyTasks" class="tasks-list"></div>
+                </div>
+                
+                <div id="dateNight" class="challenge-content" style="display: none;">
+                    <div class="date-night-generator">
+                        <h3>Идея для свидания:</h3>
+                        <div id="dateIdea" class="date-idea">
+                            Нажмите кнопку для генерации идеи
+                        </div>
+                        <button onclick="generateDateNight()" class="generate-btn">
+                            <i class="fas fa-dice"></i> Новая идея
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Журнал наблюдений -->
+            <div id="journal-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-book"></i> Журнал наблюдений</h2>
+                    <button onclick="showAddEntryForm()" class="add-btn">
+                        <i class="fas fa-plus"></i> Добавить запись
+                    </button>
+                </div>
+                
+                <div id="entryForm" class="entry-form" style="display: none;">
+                    <div class="form-group">
+                        <label>Категория:</label>
+                        <select id="entryCategory">
+                            <option value="kozyak">Косяк 😅</option>
+                            <option value="gratitude">Благодарность 🙏</option>
+                            <option value="idea">Идея 💡</option>
+                            <option value="milestone">Веха отношений 🎯</option>
+                            <option value="dream">Мечта ✨</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Дата:</label>
+                        <input type="date" id="entryDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Настроение:</label>
+                        <div class="mood-selector">
+                            <button type="button" class="mood-btn" data-mood="5" onclick="selectMood(5)">😄</button>
+                            <button type="button" class="mood-btn" data-mood="4" onclick="selectMood(4)">😊</button>
+                            <button type="button" class="mood-btn" data-mood="3" onclick="selectMood(3)">😐</button>
+                            <button type="button" class="mood-btn" data-mood="2" onclick="selectMood(2)">😔</button>
+                            <button type="button" class="mood-btn" data-mood="1" onclick="selectMood(1)">😢</button>
+                        </div>
+                        <input type="hidden" id="entryMood" value="3">
+                    </div>
+                    <div class="form-group">
+                        <label>Текст записи:</label>
+                        <textarea id="entryText" placeholder="Введите текст записи..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button onclick="saveEntry()" class="save-btn">
+                            <i class="fas fa-save"></i> Сохранить
+                        </button>
+                        <button onclick="hideAddEntryForm()" class="cancel-btn">
+                            <i class="fas fa-times"></i> Отмена
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="filters">
+                    <select id="categoryFilter" onchange="filterEntries()">
+                        <option value="all">Все категории</option>
+                        <option value="kozyak">Косяки</option>
+                        <option value="gratitude">Благодарности</option>
+                        <option value="idea">Идеи</option>
+                        <option value="milestone">Вехи</option>
+                        <option value="dream">Мечты</option>
+                    </select>
+                    <input type="text" id="searchInput" placeholder="Поиск по записям..." onkeyup="searchEntries()">
+                </div>
+                
+                <div id="journalEntries" class="journal-list"></div>
+            </div>
+
+            <!-- === НОВЫЙ РАЗДЕЛ: ДОСТИЖЕНИЯ === -->
+            <div id="achievements-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-trophy"></i> Достижения</h2>
+                    <div class="achievement-summary">
+                        <span>Разблокировано: <strong id="unlockedCount">0</strong> / <strong id="totalCount">0</strong></span>
+                    </div>
+                </div>
+                <div id="achievementsList" class="achievements-grid"></div>
+            </div>
+            
+            <!-- Memory Lane -->
+            <div id="memory-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-road"></i> Memory Lane - Аллея воспоминаний</h2>
+                    <button onclick="addMemory()" class="add-btn">
+                        <i class="fas fa-plus"></i> Добавить воспоминание
+                    </button>
+                </div>
+                
+                <div id="memoryTimeline" class="memory-timeline"></div>
+            </div>
+            
+            <!-- Календарь -->
+            <div id="calendar-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-calendar"></i> Общий календарь</h2>
+                    <button onclick="addCalendarEvent()" class="add-btn">
+                        <i class="fas fa-plus"></i> Добавить событие
+                    </button>
+                </div>
+                
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button onclick="previousMonth()" class="calendar-nav">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <h3 id="currentMonth">Загрузка...</h3>
+                        <button onclick="nextMonth()" class="calendar-nav">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                </div>
+                
+                <div id="upcomingEvents" class="upcoming-events">
+                    <h3>Предстоящие события</h3>
+                    <div id="eventsList"></div>
+                </div>
+            </div>
+            
+            <!-- Галерея -->
+            <div id="gallery-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-images"></i> Наша галерея</h2>
+                    <button onclick="document.getElementById('photoInput').click()" class="add-btn">
+                        <i class="fas fa-camera"></i> Добавить фото
+                    </button>
+                    <input type="file" id="photoInput" accept="image/*" style="display: none;" onchange="addPhoto(event)">
+                </div>
+                
+                <div id="photoGallery" class="photo-gallery"></div>
+            </div>
+            
+            <!-- Сообщение в бутылке -->
+            <div id="bottle-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-wine-bottle"></i> Сообщение в бутылке</h2>
+                </div>
+                
+                <div class="bottle-container">
+                    <div class="bottle-animation">
+                        <i class="fas fa-wine-bottle"></i>
+                    </div>
+                    <div class="bottle-content">
+                        <div id="bottleMessage" class="bottle-message">
+                            <p>Напишите тайное сообщение для своей любимой(ого)</p>
+                        </div>
+                        <button onclick="writeBottleMessage()" class="write-btn">
+                            <i class="fas fa-pen"></i> Написать сообщение
+                        </button>
+                        <button onclick="openBottle()" class="open-btn">
+                            <i class="fas fa-envelope-open"></i> Открыть бутылку
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Love Languages -->
+            <div id="love-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-heart-pulse"></i> Языки любви</h2>
+                </div>
+                
+                <div class="love-languages-container">
+                    <div class="love-quiz">
+                        <h3>Узнайте языки любви друг друга</h3>
+                        <p>Пройдите тест, чтобы лучше понять, как вы выражаете и принимаете любовь</p>
+                        <button onclick="startLoveQuiz()" class="start-quiz-btn">
+                            <i class="fas fa-play"></i> Начать тест
+                        </button>
+                    </div>
+                    
+                    <div id="quizContent" class="quiz-content" style="display: none;">
+                        <div id="quizQuestion" class="quiz-question"></div>
+                        <div id="quizAnswers" class="quiz-answers"></div>
+                        <div id="quizProgress" class="quiz-progress"></div>
+                    </div>
+                    
+                    <div id="loveResults" class="love-results" style="display: none;">
+                        <h3>Ваши языки любви</h3>
+                        <div id="loveChart" class="love-chart"></div>
+                        <div id="loveDescription" class="love-description"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bucket List -->
+            <div id="bucket-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-list-check"></i> Наш Bucket List</h2>
+                    <button onclick="addBucketItem()" class="add-btn">
+                        <i class="fas fa-plus"></i> Добавить мечту
+                    </button>
+                </div>
+                
+                <div class="bucket-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-tasks"></i>
+                        <h3>Всего желаний</h3>
+                        <div class="stat-value" id="totalBucket">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-check-double"></i>
+                        <h3>Исполнено</h3>
+                        <div class="stat-value" id="completedBucket">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-percentage"></i>
+                        <h3>Прогресс</h3>
+                        <div class="stat-value" id="bucketProgress">0%</div>
+                    </div>
+                </div>
+                
+                <div id="bucketList" class="bucket-list"></div>
+            </div>
+            
+            <!-- Трекер настроения -->
+            <div id="mood-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-smile"></i> Трекер настроения</h2>
+                </div>
+                
+                <div class="mood-tracker">
+                    <div class="today-mood">
+                        <h3>Как ваше настроение сегодня?</h3>
+                        <div class="mood-selector-large">
+                            <button class="mood-large" onclick="saveTodayMood(5)">😄 Отлично</button>
+                            <button class="mood-large" onclick="saveTodayMood(4)">😊 Хорошо</button>
+                            <button class="mood-large" onclick="saveTodayMood(3)">😐 Нормально</button>
+                            <button class="mood-large" onclick="saveTodayMood(2)">😔 Плохо</button>
+                            <button class="mood-large" onclick="saveTodayMood(1)">😢 Ужасно</button>
+                        </div>
+                    </div>
+                    
+                    <div class="mood-chart">
+                        <h3>График настроения за месяц</h3>
+                        <canvas id="moodCanvas" width="400" height="200"></canvas>
+                    </div>
+                    
+                    <div class="mood-insights">
+                        <h3>Инсайты</h3>
+                        <div id="moodInsights" class="insights-content"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Итоги месяца -->
+            <div id="results-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-line"></i> Итоги и аналитика</h2>
+                    <button onclick="exportData()" class="export-btn">
+                        <i class="fas fa-download"></i> Экспорт данных
+                    </button>
+                </div>
+                
+                <!-- === НОВЫЙ БЛОК: ИНДЕКС ЗДОРОВЬЯ === -->
+                <div class="health-index-container">
+                    <h3><i class="fas fa-heart-pulse"></i> Индекс здоровья отношений</h3>
+                    <div class="health-index-meter">
+                        <div class="health-index-bar" id="healthIndexBar">
+                            <div class="health-index-fill" id="healthIndexFill"></div>
+                        </div>
+                        <div class="health-index-value" id="healthIndexValue">-- / 100</div>
+                    </div>
+                    <p id="healthIndexDescription" class="health-index-description">Загрузка...</p>
+                </div>
+
+                <!-- === НОВЫЙ БЛОК: АНАЛИЗАТОР СЛОВ === -->
+                <div class="word-cloud-container">
+                    <h3><i class="fas fa-cloud"></i> Топ-слова в вашем журнале</h3>
+                    <div id="topWordsList" class="top-words-list"></div>
+                </div>
+
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>Выполнено задач</h3>
+                        <div class="stat-value" id="completedTasks">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-clock"></i>
+                        <h3>Совместное время</h3>
+                        <div class="stat-value" id="totalHours">0 часов</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-book-open"></i>
+                        <h3>Записей в журнале</h3>
+                        <div class="stat-value" id="totalEntries">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-images"></i>
+                        <h3>Фотографий</h3>
+                        <div class="stat-value" id="totalPhotos">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-heart"></i>
+                        <h3>Воспоминаний</h3>
+                        <div class="stat-value" id="totalMemories">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-smile"></i>
+                        <h3>Среднее настроение</h3>
+                        <div class="stat-value" id="avgMood">😊</div>
+                    </div>
+                </div>
+                
+                <div class="time-tracker">
+                    <h3>Счетчик совместного времени</h3>
+                    <div class="time-input">
+                        <input type="number" id="hoursInput" placeholder="Часы" min="0">
+                        <input type="number" id="minutesInput" placeholder="Минуты" min="0" max="59">
+                        <button onclick="addTime()" class="add-time-btn">
+                            <i class="fas fa-plus"></i> Добавить время
+                        </button>
+                    </div>
+                    <div class="time-display" id="timeDisplay">Общее время: 0ч 0м</div>
+                </div>
+                
+                <div id="monthlyResults" class="results-content"></div>
+            </div>
+            
+            <!-- Настройки -->
+            <div id="settings-tab" class="tab-pane">
+                <div class="section-header">
+                    <h2><i class="fas fa-cog"></i> Настройки</h2>
+                </div>
+                
+                <div class="settings-content">
+                    <div class="setting-section">
+                        <h3>Основные настройки</h3>
+                        <div class="form-group">
+                            <label>Имена партнеров:</label>
+                            <input type="text" id="partner1Name" placeholder="Имя партнера 1">
+                            <input type="text" id="partner2Name" placeholder="Имя партнера 2">
+                        </div>
+                        <div class="form-group">
+                            <label>Дата начала отношений:</label>
+                            <input type="date" id="relationshipDate">
+                        </div>
+                        <button onclick="saveBasicSettings()" class="save-btn">
+                            <i class="fas fa-save"></i> Сохранить
+                        </button>
+                    </div>
+
+                    <!-- === НОВЫЙ РАЗДЕЛ: ТЕМЫ ОФОРМЛЕНИЯ === -->
+                    <div class="setting-section">
+                        <h3>Тема оформления</h3>
+                        <div class="theme-selector">
+                            <button class="theme-btn active" onclick="switchTheme('light')">
+                                <i class="fas fa-sun"></i> Светлая
+                            </button>
+                            <button class="theme-btn" onclick="switchTheme('dark')">
+                                <i class="fas fa-moon"></i> Темная
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- === НОВЫЙ РАЗДЕЛ: УВЕДОМЛЕНИЯ === -->
+                    <div class="setting-section">
+                        <h3>Push-уведомления</h3>
+                        <p>Разрешите браузеру показывать уведомления, чтобы не забывать о важных вещах.</p>
+                        <button id="notificationBtn" onclick="requestNotificationPermission()" class="save-btn">
+                            <i class="fas fa-bell"></i> Включить уведомления
+                        </button>
+                    </div>
+                    
+                    <div class="setting-section">
+                        <h3>Смена пароля</h3>
+                        <div class="form-group">
+                            <label>Текущий пароль:</label>
+                            <input type="password" id="currentPassword" placeholder="Введите текущий пароль">
+                        </div>
+                        <div class="form-group">
+                            <label>Новый пароль:</label>
+                            <input type="password" id="newPassword" placeholder="Введите новый пароль">
+                        </div>
+                        <div class="form-group">
+                            <label>Подтвердите новый пароль:</label>
+                            <input type="password" id="confirmPassword" placeholder="Подтвердите пароль">
+                        </div>
+                        <button onclick="changePassword()" class="save-btn">
+                            <i class="fas fa-key"></i> Сменить пароль
+                        </button>
+                        <div id="passwordMessage" class="message"></div>
+                    </div>
+                    
+                    <div class="setting-section">
+                        <h3>Инструкция по использованию</h3>
+                        <div class="instruction-content">
+                            <h4>📚 Новые функции MVP 1.0:</h4>
+                            <ul>
+                                <li><strong>Достижения:</strong> Выполняйте задачи и получайте награды за активность</li>
+                                <li><strong>Индекс здоровья:</strong> Умная оценка состояния ваших отношений</li>
+                                <li><strong>Анализатор слов:</strong> Узнайте, о чем вы пишете чаще всего</li>
+                                <li><strong>Темы оформления:</strong> Выберите светлую или темную тему</li>
+                                <li><strong>Push-уведомления:</strong> Получайте напоминания прямо в браузере</li>
+                                <li><strong>Чат с партнером:</strong> Общайтесь напрямую через приложение после привязки через Telegram</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-section">
+                        <h3>Очистка данных</h3>
+                        <p class="warning">⚠️ Внимание! Это действие удалит все данные без возможности восстановления.</p>
+                        <button onclick="clearAllData()" class="danger-btn">
+                            <i class="fas fa-trash"></i> Очистить все данные
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- НОВЫЙ РАЗДЕЛ: ЧАТ -->
+            <div id="chat-tab" class="tab-pane">
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <h3><i class="fas fa-heart"></i> Наш личный чат</h3>
+                        <div class="chat-status" id="chatStatus">
+                            <span class="status-indicator offline"></span>
+                            <span id="statusText">Загрузка...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="system-message">Привет! Это ваше безопасное пространство для общения.</div>
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <div class="chat-tools">
+                            <button onclick="addEmoji()" class="tool-btn" title="Добавить эмодзи">
+                                <i class="fas fa-smile"></i>
+                            </button>
+                            <button onclick="attachFile()" class="tool-btn" title="Прикрепить фото">
+                                <i class="fas fa-image"></i>
+                            </button>
+                            <button onclick="sendLoveNote()" class="tool-btn love-note" title="Отправить любовную записку">
+                                <i class="fas fa-envelope-heart"></i>
+                            </button>
+                        </div>
+                        <div class="chat-input-wrapper">
+                            <input type="text" id="messageInput" placeholder="Напишите сообщение..." onkeypress="handleMessageKeyPress(event)">
+                            <button onclick="sendMessage()" class="send-btn" title="Отправить">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Подключение скрипта -->
+    <script src="script.js"></script>
+</body>
+</html>

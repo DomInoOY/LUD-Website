@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>LUD - Вход</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Скрипт для виджета входа через Telegram -->
+    <script src="https://telegram.org/js/telegram-widget.js?22" async></script>
+    <style>
+        body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #f8f0e3 0%, #e8d5c4 100%); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .login-box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); text-align: center; width: 350px; }
+        .login-box h1 { color: #d4a5a5; margin-bottom: 10px; }
+        .login-box p { color: #888; font-style: italic; margin-bottom: 20px; }
+        .login-box input { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        .login-box button { width: 100%; padding: 10px; background: #d4a5a5; color: white; border: none; border-radius: 5px; cursor: pointer; transition: all 0.3s; margin-bottom: 10px; font-size: 14px; }
+        .login-box button:hover { background: #c19696; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(212, 165, 165, 0.3); }
+        .divider { text-align: center; margin: 20px 0; position: relative; }
+        .divider::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #ddd; }
+        .divider span { background: white; padding: 0 15px; position: relative; color: #999; font-size: 14px; }
+        .telegram-login { margin: 20px 0; padding: 15px; background: #f8f9fa; border-radius: 10px; border: 1px solid #e9ecef; }
+        .telegram-login p { margin-bottom: 15px; font-size: 14px; color: #666; }
+        #partnerLink { text-align: left; }
+        #partnerLink h3 { text-align: center; color: #d4a5a5; margin-bottom: 15px; }
+        #shareCode { background: #e9ecef; padding: 15px; border-radius: 8px; text-align: center; margin: 15px 0; word-break: break-all; }
+        #shareCode code { font-size: 18px; font-weight: bold; color: #c19696; }
+        .info-text { font-size: 12px; color: #999; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h1><i class="fas fa-heart"></i> LUD</h1>
+        <p>Love Until Death</p>
+        
+        <!-- Блок с формами входа -->
+        <div id="loginForms">
+            <input type="password" id="password" placeholder="Пароль">
+            <button onclick="checkPasswordLogin()"><i class="fas fa-key"></i> Войти по паролю</button>
+            
+            <div class="divider">
+                <span>или</span>
+            </div>
+            
+            <!-- Блок для входа через Telegram -->
+            <div class="telegram-login">
+                <p>Войдите через Telegram для синхронизации данных и чата</p>
+                <!-- ВАЖНО: Имя бота уже указано верно -->
+                <div id="telegram-login-widget"></div>
+            </div>
+            
+            <p class="info-text">Начальный пароль: LUD2024</p>
+        </div>
+        
+        <!-- Скрытый блок для привязки партнера -->
+        <div id="partnerLink" style="display: none;">
+            <h3><i class="fas fa-user-friends"></i> Привяжите вашего партнера</h3>
+            <p>Поделитесь этим кодом с партнером или введите его код:</p>
+            
+            <div id="shareCode">
+                <strong>Ваш код для партнера:</strong><br>
+                <code id="myShareCode">...</code><br>
+                <button onclick="copyShareCode()" style="margin-top: 10px; padding: 5px 10px; font-size: 12px;"><i class="fas fa-copy"></i> Копировать</button>
+            </div>
+            
+            <input type="text" id="partnerCode" placeholder="Введите код партнера">
+            <button onclick="linkPartnerByCode()"><i class="fas fa-link"></i> Привязать партнера</button>
+        </div>
+    </div>
+
+    <script>
+        // Глобальная переменная для хранения данных пользователя Telegram
+        let currentUser = null;
+
+        // Эта функция вызывается виджетом Telegram после успешной авторизации
+        window.onTelegramAuth = function(user) {
+            console.log('Telegram пользователь:', user);
+            currentUser = user;
+            // Сохраняем пользователя в localStorage, чтобы не авторизовываться каждый раз
+            localStorage.setItem('lud_current_user', JSON.stringify(user));
+            
+            // Проверяем, есть ли у этого пользователя уже привязанный партнер
+            checkPartnerStatus(user.id);
+        };
+
+        // Инициализация виджета после загрузки страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Сначала проверяем, не авторизован ли пользователь уже в этой сессии браузера
+            const savedUser = localStorage.getItem('lud_current_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                checkPartnerStatus(currentUser.id);
+                return; // Если авторизованы, не показываем виджет снова
+            }
+
+            // Если не авторизованы, создаем и настраиваем виджет
+            const widgetDiv = document.getElementById('telegram-login-widget');
+            if (widgetDiv) {
+                const script = document.createElement('script');
+                script.async = true;
+                script.src = 'https://telegram.org/js/telegram-widget.js?22';
+                // !!! ВАЖНО: УКАЗАНО ВАШЕ ПРАВИЛЬНОЕ ИМЯ БОТА !!!
+                script.setAttribute('data-telegram-login', 'LoveUntilDeath_bot'); 
+                script.setAttribute('data-size', 'large');
+                // Убираем data-auth-url, используем только data-onauth
+                script.setAttribute('data-onauth', 'onTelegramAuth(user)'); // Вызвать нашу функцию при успехе
+                script.setAttribute('data-request-access', 'write');
+                widgetDiv.appendChild(script);
+            }
+        });
+
+        // Проверка статуса партнерства
+        function checkPartnerStatus(telegramId) {
+            const partnerships = JSON.parse(localStorage.getItem('lud_partnerships') || '{}');
+            
+            if (partnerships[telegramId]) {
+                // Если партнер уже привязан, входим в систему
+                sessionStorage.setItem('lud_logged_in', 'true');
+                sessionStorage.setItem('telegram_id', telegramId);
+                sessionStorage.setItem('partner_id', partnerships[telegramId]);
+                window.location.href = 'index.html';
+            } else {
+                // Если партнера нет, показываем форму для привязки
+                document.getElementById('loginForms').style.display = 'none';
+                document.getElementById('partnerLink').style.display = 'block';
+                
+                // Генерируем и показываем уникальный код для этого пользователя
+                const shareCode = generateShareCode(telegramId);
+                document.getElementById('myShareCode').textContent = shareCode;
+            }
+        }
+
+        // Генерация простого кода на основе ID пользователя
+        function generateShareCode(telegramId) {
+            return 'LUD-' + btoa(telegramId.toString()).substring(0, 8).toUpperCase();
+        }
+
+        // Функция для копирования кода в буфер обмена
+        function copyShareCode() {
+            const code = document.getElementById('myShareCode').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Код скопирован в буфер обмена!');
+            });
+        }
+
+        // Привязка партнера по введенному коду
+        function linkPartnerByCode() {
+            const partnerCode = document.getElementById('partnerCode').value.trim();
+            if (!partnerCode || !partnerCode.startsWith('LUD-')) {
+                alert('Неверный формат кода партнера.');
+                return;
+            }
+
+            try {
+                // Расшифровываем ID партнера из его кода
+                const partnerId = atob(partnerCode.substring(4).toLowerCase());
+                
+                const partnerships = JSON.parse(localStorage.getItem('lud_partnerships') || '{}');
+                
+                // Создаем двустороннюю связь: пользователь -> партнер и партнер -> пользователь
+                partnerships[currentUser.id] = partnerId;
+                partnerships[partnerId] = currentUser.id;
+                
+                // Сохраняем связи в localStorage
+                localStorage.setItem('lud_partnerships', JSON.stringify(partnerships));
+                
+                // Сохраняем данные в сессию и переходим на главную страницу
+                sessionStorage.setItem('lud_logged_in', 'true');
+                sessionStorage.setItem('telegram_id', currentUser.id);
+                sessionStorage.setItem('partner_id', partnerId);
+                
+                alert('Партнер успешно привязан! Добро пожаловать в LUD!');
+                window.location.href = 'index.html';
+
+            } catch (e) {
+                alert('Ошибка при расшифровке кода. Проверьте правильность ввода.');
+                console.error(e);
+            }
+        }
+
+        // Функция для входа по обычному паролю
+        function checkPasswordLogin() {
+            const password = document.getElementById('password').value;
+            const savedPassword = localStorage.getItem('lud_password') || 'LUD2024';
+            if (password === savedPassword) {
+                // Вход по паролю (без функций чата)
+                sessionStorage.setItem('lud_logged_in', 'true');
+                sessionStorage.removeItem('telegram_id'); // Чистим ID, если были
+                sessionStorage.removeItem('partner_id'); // Чистим ID партнера
+                window.location.href = 'index.html';
+            } else {
+                alert('Неверный пароль');
+            }
+        }
+    </script>
+</body>
+</html>
